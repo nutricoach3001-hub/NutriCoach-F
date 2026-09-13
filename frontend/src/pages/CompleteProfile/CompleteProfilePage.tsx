@@ -200,7 +200,7 @@ export const CompleteProfilePage: React.FC<CompleteProfilePageProps> = ({ role, 
             <div className="step-content">
               <h2>Personal Information</h2>
               <p className="step-subtitle">Tell us about yourself.</p>
-              <InputField label="Full Name" type="text" placeholder="" value={fullName} onChange={setFullName} required />
+              <InputField label="Full Name" type="text" placeholder="" value={fullName} onChange={setFullName} />
               <InputField label="Email Address" type="email" placeholder="" value={emailAddress} onChange={setEmailAddress} />
               <InputField label="Phone Number" type="text" placeholder="" value={phoneNumber} onChange={setPhoneNumber} />
               <div style={{ display: 'flex', gap: '1rem' }}>
@@ -215,10 +215,6 @@ export const CompleteProfilePage: React.FC<CompleteProfilePageProps> = ({ role, 
                 </div>
               </div>
               <Button variant="primary" fullWidth onClick={() => {
-                if (!fullName || !phoneNumber || !city || !age || !gender) {
-                  setError('Please fill all required fields in this step.');
-                  return;
-                }
                 setError('');
                 setCurrentStep(2);
               }}>Next</Button>
