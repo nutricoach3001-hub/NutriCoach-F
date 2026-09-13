@@ -174,15 +174,29 @@ async function runSeeder() {
       dbReferrals = await Referral.find({}).lean();
     }
 
-    // 4.1 Phone number uniqueness validation
-    const phoneSet = new Set();
-    for (const u of [...dbAdmins, ...dbCoaches, ...dbClients]) {
-      if (phoneSet.has(u.phone)) {
-        throw new Error(`Validation Error: Duplicate phone number detected: "${u.phone}" (User name: "${u.name}")`);
+    // 4.1 Phone number uniqueness validation (per role: Admin, Coach, Client)
+    const adminPhoneSet = new Set();
+    for (const u of dbAdmins) {
+      if (adminPhoneSet.has(u.phone)) {
+        throw new Error(`Validation Error: Duplicate phone number detected in Admins: "${u.phone}" (User name: "${u.name}")`);
       }
-      phoneSet.add(u.phone);
+      adminPhoneSet.add(u.phone);
     }
-    logger.success('Validation Check Passed: All phone numbers are globally unique.');
+    const coachPhoneSet = new Set();
+    for (const u of dbCoaches) {
+      if (coachPhoneSet.has(u.phone)) {
+        throw new Error(`Validation Error: Duplicate phone number detected in Coaches: "${u.phone}" (User name: "${u.name}")`);
+      }
+      coachPhoneSet.add(u.phone);
+    }
+    const clientPhoneSet = new Set();
+    for (const u of dbClients) {
+      if (clientPhoneSet.has(u.phone)) {
+        throw new Error(`Validation Error: Duplicate phone number detected in Clients: "${u.phone}" (User name: "${u.name}")`);
+      }
+      clientPhoneSet.add(u.phone);
+    }
+    logger.success('Validation Check Passed: All phone numbers are uniquely scoped per role.');
 
     // 4.2 Email uniqueness validation
     const emailSet = new Set();
