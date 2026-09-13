@@ -1484,7 +1484,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ userName, onLogo
                 <input type="text" value={newClientName} onChange={e => setNewClientName(e.target.value)} />
               </div>
               <div className="form-field">
-                <label>Email Address *</label>
+                <label>Email Address</label>
                 <input type="email" value={newClientEmail} onChange={e => setNewClientEmail(e.target.value)} />
               </div>
               <div className="form-field">
