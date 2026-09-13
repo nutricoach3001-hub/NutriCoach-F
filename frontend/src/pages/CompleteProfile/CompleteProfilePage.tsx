@@ -73,11 +73,6 @@ export const CompleteProfilePage: React.FC<CompleteProfilePageProps> = ({ role, 
     setIsSubmitting(true);
     try {
       if (role === 'client') {
-        if (!coachName) {
-          setError('Please provide your coach name.');
-          setIsSubmitting(false);
-          return;
-        }
         const formData = new FormData();
         formData.append('fullName', fullName);
         formData.append('emailAddress', emailAddress);
@@ -305,10 +300,6 @@ export const CompleteProfilePage: React.FC<CompleteProfilePageProps> = ({ role, 
               <div className="step-navigation" style={{ marginTop: '2rem' }}>
                 <Button variant="ghost" onClick={() => setCurrentStep(2)}>Previous</Button>
                 <Button variant="primary" onClick={() => {
-                  if (!medicalPdf || !allergies) {
-                    setError('Please upload your medical record and provide allergies information.');
-                    return;
-                  }
                   setError('');
                   setCurrentStep(4);
                 }}>Next</Button>
