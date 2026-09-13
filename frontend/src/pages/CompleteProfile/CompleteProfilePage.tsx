@@ -269,10 +269,6 @@ export const CompleteProfilePage: React.FC<CompleteProfilePageProps> = ({ role, 
               <div className="step-navigation" style={{ marginTop: '2rem' }}>
                 <Button variant="ghost" onClick={() => setCurrentStep(1)}>Previous</Button>
                 <Button variant="primary" onClick={() => {
-                  if (!height || !bodyWeight || !bodyMassIndex || !bodyFatRatio || !muscleRate || !bodyWater || !boneMass || !basalMetabolicRate || !metabolicAge || !visceralFat || !subcutaneousFat || !proteinMass || !muscleMass || !weightWithoutFat || !belly || !waist || !thigh || !chest || !arm || !activeGoal) {
-                    setError('Please fill all required fields in this step.');
-                    return;
-                  }
                   setError('');
                   setCurrentStep(3);
                 }}>Next</Button>
