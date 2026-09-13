@@ -7,7 +7,7 @@ import generateToken from '../utils/generateToken.js';
 // @route   POST /api/auth/register
 // @access  Public
 export const register = async (req, res, next) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password, role, phone } = req.body;
 
   try {
     if (!role || !['client', 'coach'].includes(role)) {
@@ -16,21 +16,26 @@ export const register = async (req, res, next) => {
     }
 
     if (role === 'coach') {
-      // Check if email or phone already registered? Wait, during registration, phone is empty, they complete profile later
-      // Wait, let's verify if there is an existing coach with the same email
       const existingCoach = await Coach.findOne({ email });
       if (existingCoach) {
         res.status(400);
         throw new Error('Email is already registered under a coach');
       }
 
-      // Generate a temporary phone number based on timestamp since phone is unique
-      const tempPhone = 'TEMP-' + Date.now();
+      if (phone) {
+        const existingCoachPhone = await Coach.findOne({ phone });
+        if (existingCoachPhone) {
+          res.status(400);
+          throw new Error('A coach with this phone number is already registered');
+        }
+      }
+
+      const assignedPhone = phone || ('TEMP-' + Date.now());
 
       const coach = await Coach.create({
         name,
         email,
-        phone: tempPhone,
+        phone: assignedPhone,
         password,
         role: 'coach',
       });
@@ -56,12 +61,20 @@ export const register = async (req, res, next) => {
         throw new Error('Email is already registered under a client');
       }
 
-      const tempPhone = 'TEMP-' + Date.now();
+      if (phone) {
+        const existingClientPhone = await Client.findOne({ phone });
+        if (existingClientPhone) {
+          res.status(400);
+          throw new Error('A client with this phone number is already registered');
+        }
+      }
+
+      const assignedPhone = phone || ('TEMP-' + Date.now());
 
       const client = await Client.create({
         name,
         email,
-        phone: tempPhone,
+        phone: assignedPhone,
         password,
         role: 'client',
         profileComplete: false,
