@@ -32,9 +32,9 @@ export const addClient = async (req, res, next) => {
   const coachId = req.user._id;
 
   try {
-    if (!name || !email || !phone || !clientPlan || !password) {
+    if (!name || !phone || !clientPlan || !password) {
       res.status(400);
-      throw new Error('Please enter name, email, phone number, plan, and password');
+      throw new Error('Please enter name, phone number, plan, and password');
     }
 
     // Check if client with this phone number already exists
@@ -52,10 +52,10 @@ export const addClient = async (req, res, next) => {
 
     const client = await Client.create({
       name,
-      email,
+      email: email ? email.trim() : '',
       phone,
       password,
-      city,
+      city: city || '',
       clientPlan,
       age: age ? Number(age) : undefined,
       gender: gender || '',
