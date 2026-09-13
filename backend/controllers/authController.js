@@ -2,6 +2,7 @@ import Admin from '../models/Admin.js';
 import Coach from '../models/Coach.js';
 import Client from '../models/Client.js';
 import generateToken from '../utils/generateToken.js';
+import { normalizePhone } from '../utils/phoneUtils.js';
 
 // @desc    Register a new user (Client or Coach)
 // @route   POST /api/auth/register
@@ -111,9 +112,15 @@ export const login = async (req, res, next) => {
       throw new Error('Please provide phone number, password, and role');
     }
 
+    const normalizedPhone = normalizePhone(phone);
+    if (!normalizedPhone) {
+      res.status(401);
+      throw new Error(role === 'admin' ? 'Invalid phone or password' : 'Invalid credentials');
+    }
+
     let user;
     if (role === 'admin') {
-      user = await Admin.findOne({ phone });
+      user = await Admin.findOne({ phone: normalizedPhone });
       
       // Auto-seed admin if no admins exist in DB
       if (!user) {
@@ -121,7 +128,7 @@ export const login = async (req, res, next) => {
         if (adminCount === 0) {
           user = await Admin.create({
             name: 'System Admin',
-            phone,
+            phone: normalizedPhone,
             password, // Mongoose pre-save hashes it
             role: 'admin',
           });
@@ -131,9 +138,9 @@ export const login = async (req, res, next) => {
         }
       }
     } else if (role === 'coach') {
-      user = await Coach.findOne({ phone });
+      user = await Coach.findOne({ phone: normalizedPhone });
     } else if (role === 'client') {
-      user = await Client.findOne({ phone });
+      user = await Client.findOne({ phone: normalizedPhone });
     } else {
       res.status(400);
       throw new Error('Invalid role specified');
@@ -141,7 +148,7 @@ export const login = async (req, res, next) => {
 
     if (!user || !(await user.matchPassword(password))) {
       res.status(401);
-      throw new Error('Invalid phone or password');
+      throw new Error(role === 'admin' ? 'Invalid phone or password' : 'Invalid credentials');
     }
 
     const token = generateToken(res, user._id, role);
