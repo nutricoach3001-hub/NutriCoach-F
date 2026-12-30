@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar } from '../../components/Sidebar/Sidebar';
 import { Topbar } from '../../components/Topbar/Topbar';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { DietPlanEditor, hasStructuredDietPlan } from '../../components/DietPlanEditor/DietPlanEditor';
 import { Toggle } from '../../components/Toggle/Toggle';
 import { Button } from '../../components/Button/Button';
 import { Modal } from '../../components/Modal/Modal';
@@ -648,7 +649,17 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ userName, onLo
     }
   };
 
+  const hasStructuredPlan = hasStructuredDietPlan(dietPlan);
+  const hasLegacyDietText = Boolean(
+    dietPlan &&
+      (dietPlan.beginner?.trim() ||
+        dietPlan.intermediate?.trim() ||
+        dietPlan.advanced?.trim() ||
+        dietPlan.weightLoss?.trim())
+  );
+
   const renderDietPlanDetails = () => {
+    const planText = activeMealTab === 'weight-loss' ? dietPlan?.weightLoss : dietPlan?.[activeMealTab];
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         {dietPlan?.fileUrl && (
@@ -660,18 +671,19 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ userName, onLo
             <Button variant="secondary" size="sm" onClick={() => window.open(dietPlan.fileUrl, '_blank')}>Open PDF</Button>
           </div>
         )}
-        
-        {(() => {
-          const planText = activeMealTab === 'weight-loss' ? dietPlan.weightLoss : dietPlan[activeMealTab];
+
+        {hasStructuredPlan && <DietPlanEditor readOnly initialPlan={dietPlan} />}
+
+        {(!hasStructuredPlan || hasLegacyDietText) && (() => {
           if (planText) {
             return (
               <div style={{ padding: '1.5rem', backgroundColor: '#FFFFFF', border: '1px solid var(--grey-200)', borderRadius: '12px', whiteSpace: 'pre-wrap', lineHeight: '1.7', color: '#000000', fontSize: '0.95rem' }}>
-                {planText && planText.trim().length > 0 ? planText : 'No text entered for this diet plan. Please update it in the Coach Dashboard.'}
+                {planText.trim().length > 0 ? planText : 'No text entered for this diet plan. Please update it in the Coach Dashboard.'}
               </div>
             );
           }
-          
-          if (!dietPlan?.fileUrl) {
+
+          if (!hasStructuredPlan && !dietPlan?.fileUrl) {
             return (
               <div className="meal-empty">
                 <EmptyState icon="📝" title="No text plan for this phase" subtitle="Your coach hasn't written a text plan for this specific phase yet." />
@@ -806,13 +818,17 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ userName, onLo
               <h2 style={{ margin: 0 }}>My Diet Plan</h2>
             </div>
           </div>
-          <div className="meal-tabs">
-            {[{ id: 'beginner', label: 'Beginner (1–7 Days)', icon: '🟢' }, { id: 'intermediate', label: 'Intermediate (8–20 Days)', icon: '🟡' }, { id: 'advanced', label: 'Advanced (21+ Days)', icon: '🔴' }, { id: 'weight-loss', label: 'Weight Loss Challenge', icon: '🔥' }].map(meal => (
-              <button key={meal.id} className={`meal-tab ${activeMealTab === meal.id ? 'active' : ''}`} onClick={() => setActiveMealTab(meal.id)}>{meal.icon} {meal.label}</button>
-            ))}
-          </div>
+          {(!hasStructuredPlan || hasLegacyDietText) && (
+            <div className="meal-tabs">
+              {[{ id: 'beginner', label: 'Beginner (1–7 Days)', icon: '🟢' }, { id: 'intermediate', label: 'Intermediate (8–20 Days)', icon: '🟡' }, { id: 'advanced', label: 'Advanced (21+ Days)', icon: '🔴' }, { id: 'weight-loss', label: 'Weight Loss Challenge', icon: '🔥' }].map(meal => (
+                <button key={meal.id} className={`meal-tab ${activeMealTab === meal.id ? 'active' : ''}`} onClick={() => setActiveMealTab(meal.id)}>{meal.icon} {meal.label}</button>
+              ))}
+            </div>
+          )}
           <div className="diet-card">
-            <div className="meal-section-header"><h3>{activeMealTab === 'beginner' ? '🟢 Beginner (1–7 Days)' : activeMealTab === 'intermediate' ? '🟡 Intermediate (8–20 Days)' : activeMealTab === 'advanced' ? '🔴 Advanced (21+ Days)' : '🔥 Weight Loss Challenge'}</h3></div>
+            {(!hasStructuredPlan || hasLegacyDietText) && (
+              <div className="meal-section-header"><h3>{activeMealTab === 'beginner' ? '🟢 Beginner (1–7 Days)' : activeMealTab === 'intermediate' ? '🟡 Intermediate (8–20 Days)' : activeMealTab === 'advanced' ? '🔴 Advanced (21+ Days)' : '🔥 Weight Loss Challenge'}</h3></div>
+            )}
             {hasDietPlan ? renderDietPlanDetails() : (
               <div className="meal-empty"><EmptyState icon="🥗" title="No diet plan assigned yet" subtitle="Your coach will create a personalized meal plan for you." /></div>
             )}
@@ -1133,11 +1149,13 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({ userName, onLo
         <div className="content-grid">
           <div className="main-card diet-plan-card" style={{ padding: '2.5rem' }}>
             <div className="card-header"><h3>My Diet Plan</h3></div>
-            <div className="meal-tabs">
-              {[{ id: 'beginner', label: '🟢 Beginner' }, { id: 'intermediate', label: '🟡 Intermediate' }, { id: 'advanced', label: '🔴 Advanced' }, { id: 'weight-loss', label: '🔥 Weight Loss' }].map(m => (
-                <button key={m.id} className={`meal-tab ${activeMealTab === m.id ? 'active' : ''}`} onClick={() => setActiveMealTab(m.id)}>{m.label}</button>
-              ))}
-            </div>
+            {(!hasStructuredPlan || hasLegacyDietText) && (
+              <div className="meal-tabs">
+                {[{ id: 'beginner', label: '🟢 Beginner' }, { id: 'intermediate', label: '🟡 Intermediate' }, { id: 'advanced', label: '🔴 Advanced' }, { id: 'weight-loss', label: '🔥 Weight Loss' }].map(m => (
+                  <button key={m.id} className={`meal-tab ${activeMealTab === m.id ? 'active' : ''}`} onClick={() => setActiveMealTab(m.id)}>{m.label}</button>
+                ))}
+              </div>
+            )}
             {hasDietPlan ? (
               <div style={{ marginTop: '1.5rem' }}>
                 {renderDietPlanDetails()}

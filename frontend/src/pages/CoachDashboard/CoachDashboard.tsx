@@ -5,6 +5,7 @@ import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Button } from '../../components/Button/Button';
 import { Modal } from '../../components/Modal/Modal';
 import { Toggle } from '../../components/Toggle/Toggle';
+import { DietPlanEditor } from '../../components/DietPlanEditor/DietPlanEditor';
 import './CoachDashboard.css';
 import { api } from '../../data/api';
 import { navigate, listenToRouteChanges, parseRoute } from '../../utils/navigation';
@@ -365,10 +366,8 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
   const [editResultFile, setEditResultFile] = useState<File | null>(null);
   const [isDeleteResultConfirmOpen, setIsDeleteResultConfirmOpen] = useState(false);
 
-  // Diet Schedule
-  const [dietPlans, setDietPlans] = useState<{ beginner: string; intermediate: string; advanced: string; weightLoss: string }>({ beginner: '', intermediate: '', advanced: '', weightLoss: '' });
-  const [activeDietCategory, setActiveDietCategory] = useState<'beginner' | 'intermediate' | 'advanced' | 'weightLoss'>('beginner');
-  const [isEditingDiet, setIsEditingDiet] = useState(false);
+  // Unsaved diet plan guard inside client profile
+  const [hasUnsavedDietChanges, setHasUnsavedDietChanges] = useState(false);
 
   // Client Plans Filters
   const [clientPlanExpirationFilter, setClientPlanExpirationFilter] = useState('All');
@@ -723,14 +722,6 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
           })));
         }
         if (d.notifications) setNotifications(d.notifications);
-        if (d.dietPlan) {
-          setDietPlans({
-            beginner: d.dietPlan.beginner || '',
-            intermediate: d.dietPlan.intermediate || '',
-            advanced: d.dietPlan.advanced || '',
-            weightLoss: d.dietPlan.weightLoss || ''
-          });
-        }
       }
     } catch (error) {
       console.error('Error fetching coach dashboard data:', error);
@@ -797,6 +788,10 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
       const parsed = parseRoute(window.location.pathname, 'coach');
       if (parsed.pathname === '/subscription' || (parsed.section === 'settings' && parsed.detailId === 'subscription')) {
         setCurrentSection('subscription');
+      } else if (parsed.section === 'diet-schedule') {
+        setCurrentSection('my-clients');
+        navigate('/clients', { replace: true });
+        return;
       } else if (parsed.section && parsed.section !== currentSection) {
         setCurrentSection(parsed.section);
       }
@@ -884,6 +879,9 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
   }, [clients, prospects, results, referrals, currentSection, isSubscriptionActive, subStatusLoaded]);
 
   const handleNavigate = (section: string) => {
+    if (hasUnsavedDietChanges && !window.confirm('You have unsaved diet plan changes. Leave without saving?')) {
+      return;
+    }
     if (section === 'logout') {
       onLogout();
     } else {
@@ -893,7 +891,6 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
       else if (section === 'prospects') path = '/prospects';
       else if (section === 'referrals') path = '/referrals';
       else if (section === 'results') path = '/results';
-      else if (section === 'diet-schedule') path = '/diet-plans';
       else if (section === 'client-plans') path = '/client-plans';
       else if (section === 'settings') path = '/settings';
       else if (section === 'messages') path = '/messages';
@@ -1415,7 +1412,15 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
           <div className="section-content page-enter" style={{ position: 'relative', paddingBottom: '4rem' }}>
             <div className="section-header" style={{ marginBottom: '1.5rem' }}>
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-              <button className="back-to-dashboard-btn" onClick={() => navigate('/clients')} title="Back to Client List" style={{ margin: 0, marginTop: '2px' }}>←</button>
+              <button
+                className="back-to-dashboard-btn"
+                onClick={() => {
+                  if (hasUnsavedDietChanges && !window.confirm('You have unsaved diet plan changes. Leave without saving?')) return;
+                  navigate('/clients');
+                }}
+                title="Back to Client List"
+                style={{ margin: 0, marginTop: '2px' }}
+              >←</button>
               <div>
                 <h2 style={{ margin: 0, lineHeight: 1 }}>{selectedClient.name}</h2>
                 <p className="section-subtitle" style={{ margin: '0.25rem 0 0 0' }}>Detailed client tracking and analysis</p>
@@ -1477,6 +1482,11 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
                 </div>
               </div>
             </div>
+
+            <DietPlanEditor
+              clientId={selectedClient.id}
+              onDirtyChange={setHasUnsavedDietChanges}
+            />
 
             <div className="main-card" style={{ marginTop: '1.5rem', padding: '2rem' }}>
               <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--dark)', marginBottom: '1.25rem' }}>Body Parameter Graph</h4>
@@ -2376,110 +2386,6 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
     }
 
     // -----------------------------------------------------------------------
-    // DIET SCHEDULE SECTION
-    // -----------------------------------------------------------------------
-    if (currentSection === 'diet-schedule') {
-      const hasPlan = dietPlans[activeDietCategory] && dietPlans[activeDietCategory].trim() !== '';
-
-      return (
-        <div className="section-content page-enter">
-          <div className="section-header">
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-              <button className="back-to-dashboard-btn" onClick={() => navigate('/dashboard')} title="Back to Dashboard" style={{ margin: 0, marginTop: '2px' }}>←</button>
-              <div>
-                <h2 style={{ margin: 0, lineHeight: 1 }}>Diet Schedule</h2>
-                <p className="section-subtitle" style={{ margin: '0.25rem 0 0 0' }}>Create and manage base diet plans</p>
-              </div>
-            </div>
-          </div>
-          <div className="meal-tabs">
-            {[{ id: 'beginner', label: 'Beginner (1–7 Days)', icon: '🟢' }, { id: 'intermediate', label: 'Intermediate (8–20 Days)', icon: '🟡' }, { id: 'advanced', label: 'Advanced (21+ Days)', icon: '🔴' }, { id: 'weightLoss', label: 'Weight Loss Challenge', icon: '🔥' }].map(meal => (
-              <button 
-                key={meal.id} 
-                className={`meal-tab ${activeDietCategory === meal.id ? 'active' : ''}`} 
-                onClick={() => {
-                  setActiveDietCategory(meal.id as any);
-                  setIsEditingDiet(false);
-                }}
-              >
-                {meal.icon} {meal.label}
-              </button>
-            ))}
-          </div>
-          <div className="diet-card">
-            <div className="meal-section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
-                {activeDietCategory === 'beginner' ? '🟢 Beginner (1–7 Days)' : activeDietCategory === 'intermediate' ? '🟡 Intermediate (8–20 Days)' : activeDietCategory === 'advanced' ? '🔴 Advanced (21+ Days)' : '🔥 Weight Loss Challenge'}
-              </h3>
-              {!isEditingDiet && hasPlan && (
-                <Button variant="secondary" size="sm" onClick={() => setIsEditingDiet(true)}>Edit Plan</Button>
-              )}
-            </div>
-            
-            <div style={{ padding: '1.5rem' }}>
-              {isEditingDiet ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  <textarea 
-                    className="control-input diet-plan-textarea" 
-                    rows={12} 
-                    value={dietPlans[activeDietCategory]} 
-                    onChange={e => setDietPlans({ ...dietPlans, [activeDietCategory]: e.target.value })}
-                    placeholder={`Type the ${activeDietCategory} diet plan details here...`}
-                    style={{ 
-                      fontFamily: 'inherit', 
-                      fontSize: '0.95rem', 
-                      padding: '1.25rem',
-                      borderRadius: '12px',
-                      border: '1px solid var(--primary)',
-                      backgroundColor: 'var(--white)', color: 'var(--dark)',
-                      color: '#000000',
-                      boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)',
-                      lineHeight: '1.6',
-                      resize: 'vertical'
-                    }}
-                    autoFocus
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.5rem' }}>
-                    <Button variant="secondary" onClick={() => setIsEditingDiet(false)}>Cancel</Button>
-                     <Button variant="primary" onClick={async () => {
-                      try {
-                        const res = await api.uploadDietPlan({
-                          [activeDietCategory]: dietPlans[activeDietCategory]
-                        });
-                        if (res.success) {
-                          setIsEditingDiet(false);
-                          await fetchCoachData();
-                        }
-                      } catch (err: any) {
-                        alert(err.message || 'Failed to save diet plan');
-                      }
-                    }}>Save Plan</Button>
-                  </div>
-                </div>
-              ) : (
-                hasPlan ? (
-                  <div style={{ padding: '1.5rem', backgroundColor: '#FFFFFF', border: '1px solid var(--grey-200)', borderRadius: '12px', whiteSpace: 'pre-wrap', lineHeight: '1.7', color: '#000000', fontSize: '0.95rem' }}>
-                    {dietPlans[activeDietCategory] || 'No text entered for this diet plan phase.'}
-                  </div>
-                ) : (
-                  <div className="meal-empty">
-                    <EmptyState 
-                      icon="🥗" 
-                      title="No diet plan created yet" 
-                      subtitle="Create a personalized diet schedule for your clients." 
-                      ctaLabel="Create Plan"
-                      onCta={() => setIsEditingDiet(true)}
-                    />
-                  </div>
-                )
-              )}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // -----------------------------------------------------------------------
     // CLIENT PLANS SECTION
     // -----------------------------------------------------------------------
     if (currentSection === 'client-plans') {
@@ -2781,7 +2687,6 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
           title={
             currentSection === 'dashboard' ? 'Dashboard' :
             currentSection === 'schedule' ? 'Schedule Session' : 
-            currentSection === 'diet-schedule' ? 'Diet Schedule' : 
             currentSection === 'client-plans' ? 'Client Plans' : 
             currentSection.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())
           } 
