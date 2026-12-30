@@ -1,0 +1,342 @@
+.diet-sheet-card {
+  margin-top: 1.5rem;
+  padding: 2rem;
+}
+
+.diet-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.diet-sheet-header h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.diet-sheet-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--grey-500);
+}
+
+.diet-sheet-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.diet-sheet-banner {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.diet-sheet-banner.error {
+  background: var(--danger-pale);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.diet-sheet-banner.success {
+  background: var(--green-pale);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.diet-sheet-pdf-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: var(--off-white);
+  border: 1px solid var(--grey-200);
+}
+
+.diet-sheet-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--grey-300);
+  border-radius: 6px;
+  background: var(--white);
+}
+
+.diet-sheet-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9rem;
+  color: var(--dark);
+}
+
+.diet-sheet-table th,
+.diet-sheet-table td {
+  border: 1px solid var(--grey-300);
+  padding: 0;
+  vertical-align: top;
+  text-align: left;
+}
+
+.diet-sheet-table .diet-sheet-title-cell {
+  background: var(--off-white);
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.6rem 0.75rem;
+  color: var(--dark);
+}
+
+.diet-sheet-table .diet-sheet-title-cell.editing {
+  padding: 0;
+}
+
+.diet-sheet-table thead tr.diet-sheet-cols th {
+  background: var(--grey-100);
+  font-weight: 700;
+  text-align: center;
+  padding: 0.6rem 0.75rem;
+  color: var(--dark);
+  white-space: nowrap;
+}
+
+.diet-sheet-col-time { width: 13%; }
+.diet-sheet-col-meal { width: 19%; }
+.diet-sheet-col-food { width: 46%; }
+.diet-sheet-col-qty { width: 22%; }
+.diet-sheet-col-action { width: 44px; }
+
+.diet-sheet-table.editing .diet-sheet-col-food { width: 42%; }
+.diet-sheet-table.editing .diet-sheet-col-qty { width: 21%; }
+
+.diet-sheet-view-cell {
+  padding: 0.5rem 0.65rem;
+  min-height: 2.1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.diet-sheet-cell-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none;
+  background: transparent !important;
+  color: var(--dark);
+  font: inherit;
+  line-height: 1.4;
+  padding: 0.5rem 0.6rem;
+  resize: none;
+  display: block;
+  min-height: 2.2rem;
+}
+
+.diet-sheet-title-input {
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.diet-sheet-cell-input:focus {
+  outline: 2px solid var(--green) !important;
+  outline-offset: -2px;
+  box-shadow: none !important;
+  background: var(--green-pale) !important;
+}
+
+.diet-sheet-row-delete {
+  width: 100%;
+  min-height: 2.2rem;
+  border: none;
+  background: transparent;
+  color: var(--grey-500);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diet-sheet-row-delete:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-pale);
+}
+
+.diet-sheet-row-delete:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.diet-sheet-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.75rem;
+}
+
+.diet-sheet-notes {
+  margin-top: 1rem;
+  border: 1px solid var(--grey-300);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.diet-sheet-note-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  border-bottom: 1px solid var(--grey-300);
+  align-items: stretch;
+}
+
+.diet-sheet-note-row:last-child {
+  border-bottom: none;
+}
+
+.diet-sheet-note-label {
+  padding: 0.55rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-right: 1px solid var(--grey-300);
+  background: var(--off-white);
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+}
+
+.diet-sheet-note-label.caution {
+  color: var(--danger);
+}
+
+.diet-sheet-principles {
+  margin-top: 1rem;
+  border: 1px solid var(--grey-300);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.diet-sheet-principles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  background: var(--off-white);
+  border-bottom: 1px solid var(--grey-300);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--dark);
+}
+
+.diet-sheet-principle-row {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  border-bottom: 1px solid var(--grey-300);
+  align-items: center;
+}
+
+.diet-sheet-principle-row:last-child {
+  border-bottom: none;
+}
+
+.diet-sheet-principle-num {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--grey-600);
+  padding: 0.5rem 0;
+  border-right: 1px solid var(--grey-300);
+}
+
+.diet-sheet-legacy {
+  margin-top: 1.25rem;
+  border: 1px solid var(--grey-200);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: var(--off-white);
+}
+
+.diet-sheet-legacy summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--dark);
+}
+
+.diet-sheet-legacy-item {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  color: var(--dark);
+}
+
+.dark-theme .diet-sheet-scroll,
+.dark-theme .diet-sheet-notes,
+.dark-theme .diet-sheet-principles,
+.dark-theme .diet-sheet-table th,
+.dark-theme .diet-sheet-table td,
+.dark-theme .diet-sheet-note-row,
+.dark-theme .diet-sheet-note-label,
+.dark-theme .diet-sheet-principles-header,
+.dark-theme .diet-sheet-principle-row,
+.dark-theme .diet-sheet-principle-num {
+  border-color: #2e2e2e;
+}
+
+.dark-theme .diet-sheet-cell-input {
+  border: none !important;
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.dark-theme .diet-sheet-cell-input:focus {
+  background: #1a2e1d !important;
+  outline: 2px solid var(--green-light) !important;
+}
+
+.dark-theme .diet-sheet-banner.success {
+  background: #122616;
+  color: #86efac;
+  border-color: #2d7a3a;
+}
+
+.dark-theme .diet-sheet-banner.error {
+  background: #2b1414;
+  color: #fca5a5;
+  border-color: #ef4444;
+}
+
+@media (max-width: 640px) {
+  .diet-sheet-card {
+    padding: 1.25rem;
+  }
+
+  .diet-sheet-note-row {
+    grid-template-columns: 1fr;
+  }
+
+  .diet-sheet-note-label {
+    border-right: none;
+    border-bottom: 1px solid var(--grey-300);
+  }
+}

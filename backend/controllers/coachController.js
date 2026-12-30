@@ -142,7 +142,6 @@ export const getDashboardStats = async (req, res, next) => {
       coaches,
       results,
       admins,
-      dietPlan,
       notifications
     ] = await Promise.all([
       Client.countDocuments({ coach: coachId }),
@@ -167,7 +166,6 @@ export const getDashboardStats = async (req, res, next) => {
       Coach.find({ seniorCoach: coachId }).lean(),
       Result.find({ coach: coachId }).lean(),
       Admin.find().lean(),
-      DietPlan.findOne({ coach: coachId, client: null }).lean(),
       Notification.find({
         recipientType: 'coach',
         recipientId: coachId
@@ -190,7 +188,6 @@ export const getDashboardStats = async (req, res, next) => {
           prospects: prospectsCount,
           results: resultsCount
         },
-        dietPlan: dietPlan || { beginner: '', intermediate: '', advanced: '', weightLoss: '' },
         clients,
         sessions: sessions.map(s => {
           let participantName = 'Unknown';
@@ -529,6 +526,13 @@ export const deleteClient = async (req, res, next) => {
     // Delete parameter and measurement histories
     await BodyParameterHistory.deleteMany({ client: clientId });
     await MeasurementHistory.deleteMany({ client: clientId });
+
+    // Delete client's diet plan and attached file if present
+    const clientDietPlan = await DietPlan.findOne({ client: clientId });
+    if (clientDietPlan?.fileUrl?.public_id) {
+      await deleteFromCloudinary(clientDietPlan.fileUrl.public_id, 'raw');
+    }
+    await DietPlan.deleteMany({ client: clientId });
 
     // Delete sessions and referrals
     const Session = (await import('../models/Session.js')).default;

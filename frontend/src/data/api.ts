@@ -153,6 +153,13 @@ export const api = {
   },
 
   // Diet Plans
+  getClientDietPlan: async (clientId: string) => {
+    return fetchAPI(`/diet-plans/client/${clientId}`, {
+      method: 'GET',
+      headers: getHeaders()
+    });
+  },
+
   uploadDietPlan: async (data: any) => {
     const isMultipart = data instanceof FormData;
     return fetchAPI('/diet-plans/upload', {

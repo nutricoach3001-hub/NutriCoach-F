@@ -28,7 +28,6 @@ const coachNavItems = [
   { id: 'prospects', label: 'Prospects', icon: '👥' },
   { id: 'referrals', label: 'Referrals', icon: '🎁' },
   { id: 'results', label: 'Results', icon: '🔍' },
-  { id: 'diet-schedule', label: 'Diet Schedule', icon: '📋' },
   { id: 'client-plans', label: 'Client Plans', icon: '📋' },
   { id: 'subscription', label: 'Subscription', icon: '💳' },
 ];
@@ -40,7 +39,6 @@ const adminNavItems = [
   { id: 'prospects', label: 'Prospects', icon: '👥' },
   { id: 'referrals', label: 'Referrals', icon: '🎁' },
   { id: 'results', label: 'Results', icon: '🔍' },
-  { id: 'diet-schedule', label: 'Diet Schedule', icon: '📋' },
   { id: 'client-plans', label: 'Client Plans', icon: '📋' },
   { id: 'transactions', label: 'Transactions', icon: '💳' },
 ];
