@@ -75,10 +75,10 @@
 
 .diet-sheet-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 760px;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--dark);
 }
 
@@ -86,7 +86,7 @@
 .diet-sheet-table td {
   border: 1px solid var(--grey-300);
   padding: 0;
-  vertical-align: top;
+  vertical-align: middle;
   text-align: left;
 }
 
@@ -97,7 +97,7 @@
   font-size: 0.95rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  padding: 0.6rem 0.75rem;
+  padding: 0.75rem 0.9rem;
   color: var(--dark);
 }
 
@@ -109,26 +109,35 @@
   background: var(--grey-100);
   font-weight: 700;
   text-align: center;
-  padding: 0.6rem 0.75rem;
+  padding: 0.75rem 0.9rem;
   color: var(--dark);
   white-space: nowrap;
 }
 
 .diet-sheet-col-time { width: 13%; }
 .diet-sheet-col-meal { width: 19%; }
-.diet-sheet-col-food { width: 46%; }
-.diet-sheet-col-qty { width: 22%; }
+.diet-sheet-col-food { width: 45%; }
+.diet-sheet-col-qty { width: 23%; }
 .diet-sheet-col-action { width: 44px; }
 
-.diet-sheet-table.editing .diet-sheet-col-food { width: 42%; }
-.diet-sheet-table.editing .diet-sheet-col-qty { width: 21%; }
+.diet-sheet-table.editing .diet-sheet-col-food { width: 41%; }
+.diet-sheet-table.editing .diet-sheet-col-qty { width: 22%; }
 
+.diet-sheet-table td.diet-sheet-view-cell,
 .diet-sheet-view-cell {
-  padding: 0.5rem 0.65rem;
-  min-height: 2.1rem;
+  padding: 0.75rem 0.9rem;
+  min-height: 2.85rem;
   white-space: pre-wrap;
   word-break: break-word;
-  line-height: 1.4;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.diet-sheet-note-row .diet-sheet-view-cell,
+.diet-sheet-principle-row .diet-sheet-view-cell {
+  display: flex;
+  align-items: center;
 }
 
 .diet-sheet-cell-input {
@@ -140,11 +149,11 @@
   background: transparent !important;
   color: var(--dark);
   font: inherit;
-  line-height: 1.4;
-  padding: 0.5rem 0.6rem;
+  line-height: 1.5;
+  padding: 0.75rem 0.9rem;
   resize: none;
   display: block;
-  min-height: 2.2rem;
+  min-height: 2.85rem;
 }
 
 .diet-sheet-title-input {
@@ -162,7 +171,7 @@
 
 .diet-sheet-row-delete {
   width: 100%;
-  min-height: 2.2rem;
+  min-height: 2.85rem;
   border: none;
   background: transparent;
   color: var(--grey-500);
@@ -209,7 +218,7 @@
 }
 
 .diet-sheet-note-label {
-  padding: 0.55rem 0.75rem;
+  padding: 0.75rem 0.9rem;
   font-weight: 700;
   font-size: 0.9rem;
   border-right: 1px solid var(--grey-300);

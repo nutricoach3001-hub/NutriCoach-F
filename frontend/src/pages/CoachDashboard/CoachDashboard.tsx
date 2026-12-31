@@ -1484,6 +1484,7 @@ export const CoachDashboard: React.FC<CoachDashboardProps> = ({ userName, onLogo
             </div>
 
             <DietPlanEditor
+              key={selectedClient.id}
               clientId={selectedClient.id}
               onDirtyChange={setHasUnsavedDietChanges}
             />

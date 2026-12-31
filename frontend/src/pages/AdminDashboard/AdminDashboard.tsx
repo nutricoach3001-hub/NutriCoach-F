@@ -1370,6 +1370,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ userName, onLogo
             </div>
 
             <DietPlanEditor
+              key={selectedClient.id}
               clientId={selectedClient.id}
               onDirtyChange={setHasUnsavedDietChanges}
             />
